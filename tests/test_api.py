@@ -1,13 +1,25 @@
 
 import pytest
-import main
+import importlib.util
+import sys
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-api = main.module
+# Carrega o arquivo principal da aplicação
+caminho_app = Path(__file__).resolve().parents[1] / "GESTAO DE EVENTOS.py"
+
+spec = importlib.util.spec_from_file_location("gestao_eventos", caminho_app)
+api = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = api
+spec.loader.exec_module(api)
+
+Base = api.Base
+Usuario = api.Usuario
+
 
 Base = api.Base
 Usuario = api.Usuario
