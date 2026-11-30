@@ -337,6 +337,56 @@ app = FastAPI(
 )
 
 
+@app.on_event("startup")
+def criar_administrador_inicial():
+    """Cria o administrador inicial quando as variáveis de ambiente existirem.
+
+    O cadastro público continua limitado aos perfis participante e organizador.
+    Depois de criar o administrador no primeiro deploy, remova as variáveis
+    BOOTSTRAP_ADMIN_* do ambiente de produção.
+    """
+    email = os.getenv("BOOTSTRAP_ADMIN_EMAIL", "").strip().lower()
+    senha = os.getenv("BOOTSTRAP_ADMIN_PASSWORD", "")
+    nome = os.getenv("BOOTSTRAP_ADMIN_NAME", "Administrador").strip()
+
+    if not email or not senha:
+        return
+
+    if len(senha) < 12:
+        raise RuntimeError(
+            "BOOTSTRAP_ADMIN_PASSWORD deve ter pelo menos 12 caracteres."
+        )
+
+    db = SessionLocal()
+    try:
+        existente = db.scalar(
+            select(Usuario).where(Usuario.email == email)
+        )
+
+        if existente:
+            if existente.perfil != Perfil.admin.value:
+                raise RuntimeError(
+                    "BOOTSTRAP_ADMIN_EMAIL já pertence a uma conta que não é admin. "
+                    "Configure um e-mail novo para o administrador."
+                )
+            return
+
+        administrador = Usuario(
+            nome=nome or "Administrador",
+            email=email,
+            senha_hash=pwd_context.hash(senha),
+            perfil=Perfil.admin.value,
+            ativo=True,
+        )
+        db.add(administrador)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        db.close()
+
+
 # =========================================================
 # FUNÇÕES AUXILIARES
 # =========================================================
