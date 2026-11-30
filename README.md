@@ -1,19 +1,30 @@
 ﻿# GESTÃO DE EVENTOS — API
 
-Projeto acadêmico desenvolvido em FastAPI para gerenciamento de usuários, eventos, categorias, inscrições, vagas e certificados.
+Projeto acadêmico desenvolvido em **FastAPI** para gerenciamento de usuários, eventos, categorias, inscrições, vagas e certificados.
+
+## API publicada
+
+- **API em produção:** https://gestao-de-eventos-feb9.onrender.com
+- **Swagger/OpenAPI:** https://gestao-de-eventos-feb9.onrender.com/docs
+- **Repositório GitHub:** https://github.com/Brunosantz/GESTAO-DE-EVENTOS
+
+A aplicação está publicada no Render, utiliza conexão com PostgreSQL hospedado no Supabase e disponibiliza acesso por HTTPS.
 
 ## Tecnologias
 
-* FastAPI
-* Swagger/OpenAPI
-* Pydantic
-* SQLAlchemy
-* SQLite
-* Alembic
-* JWT
-* bcrypt
-* Uvicorn
-* Pytest
+- Python
+- FastAPI
+- Swagger/OpenAPI
+- Pydantic
+- SQLAlchemy
+- SQLite (ambiente local, quando configurado)
+- PostgreSQL (produção)
+- Supabase
+- Alembic
+- JWT
+- bcrypt
+- Uvicorn
+- Pytest
 
 ## Estrutura do projeto
 
@@ -26,47 +37,55 @@ GESTAO-DE-EVENTOS/
 ├── .env.example
 ├── .gitignore
 ├── README.md
-├── MATRIZ\_PERMISSOES.md
+├── MATRIZ_PERMISSOES.md
 ├── alembic/
 │   ├── env.py
 │   ├── script.py.mako
 │   └── versions/
-│       ├── 0001\_criacao\_inicial.py
-│       ├── 76d7635e77bd\_descricao\_da\_alteracao.py
-│       ├── 628022ca30a4\_descricao\_da\_alteracao.py
-│       └── 8e12ef9a37a6\_teste\_controle\_migracoes.py
 └── tests/
-    └── test\_api.py
+    └── test_api.py
 ```
 
 ## Instalação
 
-Instale as dependências do projeto:
+Clone o repositório:
+
+```bash
+git clone https://github.com/Brunosantz/GESTAO-DE-EVENTOS.git
+cd GESTAO-DE-EVENTOS
+```
+
+Crie e ative um ambiente virtual:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+Instale as dependências:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
-### Configuração do ambiente
 
-
+## Configuração do ambiente
 
 Crie o arquivo `.env` a partir do modelo:
 
-
-
 ```powershell
-
 Copy-Item .env.example .env
-
 ```
 
+Configure as variáveis de ambiente necessárias, incluindo:
 
+- `DATABASE_URL`: endereço de conexão com o banco de dados.
+- `JWT_SECRET_KEY`: chave secreta utilizada na autenticação JWT.
 
-Edite o arquivo `.env` e configure uma chave secreta própria para JWT antes de executar a API. Nunca compartilhe essa chave.
+Utilize valores próprios e seguros. Nunca publique credenciais ou arquivos `.env` no GitHub.
 
 ## Banco de dados e migrations
 
-Para criar ou atualizar a estrutura do banco de dados, execute:
+Para criar ou atualizar a estrutura do banco:
 
 ```bash
 python -m alembic upgrade head
@@ -78,16 +97,16 @@ Para verificar a migration atual:
 python -m alembic current
 ```
 
-Para consultar o histórico de migrations:
+Para consultar o histórico:
 
 ```bash
 python -m alembic history
 ```
 
-Para criar uma nova migration depois de alterar os modelos:
+Para criar uma nova migration após alterações nos modelos:
 
 ```bash
-python -m alembic revision --autogenerate -m "descricao\_da\_alteracao"
+python -m alembic revision --autogenerate -m "descricao_da_alteracao"
 ```
 
 Depois, aplique a migration:
@@ -96,64 +115,65 @@ Depois, aplique a migration:
 python -m alembic upgrade head
 ```
 
-## Executar a API
+## Executar a API localmente
 
-No PowerShell, se o terminal estiver na pasta raiz `GESTAO-DE-EVENTOS-ALEMBIC`, execute:
+Na pasta raiz do projeto, execute:
 
-```powershell
-Set-Location .\\GESTAO-DE-EVENTOS
-.\\.venv\\Scripts\\python.exe -m uvicorn main:app --reload
-```
-
-Se o terminal já estiver dentro da pasta `GESTAO-DE-EVENTOS`, execute:
-
-```powershell
+```bash
 python -m uvicorn main:app --reload
 ```
 
 Quando aparecer a mensagem `Application startup complete`, a API estará iniciada.
 
-## Swagger / Documentação
-
-Acesse a documentação interativa:
+A documentação local pode ser acessada em:
 
 http://127.0.0.1:8000/docs
 
-Se estiver utilizando a porta 8001:
+## API publicada
 
-http://127.0.0.1:8001/docs
+A aplicação está hospedada no Render:
 
-As operações estão organizadas por assunto:
+- Endereço: https://gestao-de-eventos-feb9.onrender.com
+- Documentação: https://gestao-de-eventos-feb9.onrender.com/docs
+- Verificação de funcionamento: https://gestao-de-eventos-feb9.onrender.com/health
 
-* Autenticação
-* Usuários
-* Categorias
-* Eventos
-* Inscrições
-* Certificados
-* Sistema
+O banco de dados de produção utiliza PostgreSQL hospedado no Supabase.
 
-## Fluxo de teste da API
+## Funcionalidades
 
-1. Utilize `POST /auth/register` para cadastrar um organizador.
-2. Utilize `POST /auth/login` para realizar o login, usando o e-mail como username e a senha cadastrada.
-3. Autorize o Swagger com o token Bearer.
+A API disponibiliza operações relacionadas a:
+
+- Autenticação e usuários.
+- Categorias.
+- Eventos.
+- Inscrições.
+- Controle de vagas.
+- Emissão e validação de certificados.
+
+A documentação Swagger apresenta os endpoints disponíveis e permite executar requisições de teste.
+
+## Fluxo de utilização
+
+1. Utilize `POST /auth/register` para cadastrar um usuário.
+2. Utilize `POST /auth/login` para realizar o login.
+3. Autorize as requisições protegidas no Swagger utilizando o token Bearer.
 4. Crie uma categoria.
 5. Crie um evento.
-6. Cadastre outro usuário como participante.
-7. Faça login com o participante.
-8. Inscreva o participante no evento.
-9. Retorne à conta do organizador.
-10. Emita o certificado referente à inscrição.
-11. Valide o certificado utilizando seu código.
+6. Cadastre um participante.
+7. Realize a inscrição do participante no evento.
+8. Consulte as inscrições e a disponibilidade de vagas.
+9. Emita um certificado para uma inscrição válida.
+10. Valide o certificado utilizando seu código.
 
 ## Testes automatizados
 
-Para executar os testes automatizados do projeto:
+Para executar os testes:
 
 ```bash
 python -m pytest -v
 ```
+
+**Resultado da última execução local:** 35 testes aprovados.
 
 Para verificar se existem alterações nos modelos que precisam de migrations:
 
@@ -161,19 +181,31 @@ Para verificar se existem alterações nos modelos que precisam de migrations:
 python -m alembic check
 ```
 
-## Observações importantes
+## Segurança e permissões
+
+A API utiliza autenticação JWT, armazenamento seguro de senhas com bcrypt e controle de acesso conforme o perfil do usuário.
 
 O cadastro público não permite criar diretamente um usuário com perfil `admin`. Uma tentativa de registrar esse perfil é convertida para `participante`.
 
-Para demonstrar rotas administrativas em uma entrega acadêmica, recomenda-se utilizar um mecanismo de bootstrap ou seed de administrador separado e protegido.
+As permissões de acesso estão documentadas no arquivo `MATRIZ_PERMISSOES.md`.
 
-A chave JWT é carregada pela variável JWT\_SECRET\_KEY, configurada no arquivo .env. O arquivo .env.example apresenta o modelo de configuração. Nunca publique chaves reais no repositório.
+As chaves secretas e credenciais devem ser configuradas por variáveis de ambiente e nunca enviadas ao repositório.
 
-Arquivos locais de banco de dados e variáveis de ambiente não devem ser enviados ao repositório.
+## Regras de negócio
+
+A aplicação contempla validações para regras como:
+
+- Prevenção de inscrições duplicadas.
+- Restrição de inscrições em eventos cancelados ou lotados.
+- Controle de disponibilidade de vagas.
+- Controle de permissões por perfil.
+- Emissão e validação de certificados.
+- Restrição de operações conforme o estado dos registros.
 
 ## Melhorias de qualidade
 
-1. **Tratamento de erros:** padronização das respostas HTTP, utilizando códigos adequados para permissões insuficientes, registros não encontrados e conflitos.
-2. **Validação das regras de negócio:** prevenção de inscrições duplicadas, inscrições em eventos cancelados ou lotados e datas inválidas.
-3. **Documentação da API:** melhoria das descrições dos endpoints, organização por categorias e documentação dos códigos de resposta no Swagger/OpenAPI.
-
+1. **Tratamento de erros:** utilização de códigos HTTP adequados para permissões insuficientes, registros não encontrados e conflitos.
+2. **Validação das regras de negócio:** implementação de verificações para inscrições, vagas, eventos e certificados.
+3. **Documentação da API:** organização dos endpoints e documentação interativa por Swagger/OpenAPI.
+4. **Persistência:** configuração de banco PostgreSQL para o ambiente publicado e utilização de migrations com Alembic.
+5. **Testes automatizados:** validação das funcionalidades por meio de testes com Pytest.
