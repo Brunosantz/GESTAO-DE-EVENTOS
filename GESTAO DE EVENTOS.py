@@ -1076,7 +1076,16 @@ def cancelar_inscricao(
     ):
         raise HTTPException(403, "Sem permissão")
 
+    if obj.status == StatusInscricao.cancelada.value:
+        raise HTTPException(409, "Inscrição já está cancelada")
+
     obj.status = StatusInscricao.cancelada.value
+
+    # Se o evento estava lotado, a vaga liberada permite novas inscrições.
+    evento = db.get(Evento, obj.evento_id)
+    if evento and evento.status == StatusEvento.lotado.value:
+        evento.status = StatusEvento.aberto.value
+
     db.commit()
 
     return {"mensagem": "Inscrição cancelada"}
